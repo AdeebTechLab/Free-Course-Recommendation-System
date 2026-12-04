@@ -19,19 +19,19 @@ def ai_guide(topic: str = Query(..., min_length=2, max_length=120), level: str =
     return {"topic": topic, **result}
 
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List
 from app.services.ai_service import chat_with_ai
 
 
 class ChatMessage(BaseModel):
     role: str = "user"
-    text: str = ""
+    text: str = Field(default="", max_length=2000)
 
 
 class ChatRequest(BaseModel):
-    message: str
-    history: List[ChatMessage] = []
+    message: str = Field(..., min_length=1, max_length=2000)
+    history: List[ChatMessage] = Field(default_factory=list, max_length=20)
 
 
 @router.post("/chat")

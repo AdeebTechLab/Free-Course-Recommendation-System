@@ -130,3 +130,27 @@ User accounts with saved learning paths, hybrid collaborative filtering, course 
 
 ---
 *Academic project. Dataset: 48 genuinely free courses with real URLs from freeCodeCamp, Kaggle Learn, Coursera, edX (CS50), Microsoft Learn, Google, MIT OCW, Khan Academy, Cisco NetAcad, Apple and AWS Training. Where a platform also sells certificates, the course content itself is free to access.*
+
+## 23. All-Subject AI Layers (Auto-Detect, Gemini, YouTube)
+
+LearnSphere answers in three layers, so ANY subject gets help — not only
+the subjects stored in the catalog:
+
+1. **Catalog ML (TF-IDF + Cosine Similarity)** — real courses with match
+   percentages. The student's subject is **auto-detected** from their own
+   words (`app/ml/subject_detection.py`, 29 subjects) — no dropdown needed.
+2. **Gemini LLM layer** (`GEMINI_API_KEY`) — for subjects the catalog
+   cannot truly match: an **AI Study Guide** (overview, roadmap, key
+   topics, suggested courses) at `GET /api/external/ai-guide`, and a
+   ChatGPT-style **AI Assistant** chat at `POST /api/external/chat`
+   (page: `/assistant`). The LLM never outputs links — course titles are
+   turned into official-platform search buttons, so no hallucinated URL
+   can ever reach the screen.
+3. **YouTube Data API layer** (`YOUTUBE_API_KEY`) — real, course-only
+   video lessons (long videos only, Shorts filtered) at
+   `GET /api/external/youtube`, cached for 6 hours to protect quota.
+
+Both API keys are optional: with no key, that layer disables itself
+silently and the remaining layers keep working. Experience level is a
+ranking preference, not a hard filter, so a newly added course is
+findable by every student; an explicit difficulty filter stays strict.
