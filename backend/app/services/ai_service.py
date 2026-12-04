@@ -133,18 +133,27 @@ def chat_with_ai(message, history=None):
         if text:
             contents.append({"role": role, "parts": [{"text": text[:2000]}]})
     contents.append({"role": "user", "parts": [{"text": str(message)[:2000]}]})
-    body = {"systemInstruction": {"parts": [{"text": CHAT_INSTRUCTION}]},
-            "contents": contents,
-            "generationConfig": {"temperature": 0.6, "maxOutputTokens": 1500}}
     for model in _fallback_models():
+        config = {"temperature": 0.6, "maxOutputTokens": 2048}
+        if "2.5" in model:
+            # gemini-2.5 thinks before answering; without this cap the
+            # thinking can consume the whole token budget and the visible
+            # reply comes back EMPTY (the "Sorry, I could not answer" bug).
+            config["thinkingConfig"] = {"thinkingBudget": 0}
+        body = {"systemInstruction": {"parts": [{"text": CHAT_INSTRUCTION}]},
+                "contents": contents,
+                "generationConfig": config}
         try:
             resp = httpx.post(f"{API_ROOT}/{model}:generateContent",
                               params={"key": key}, json=body, timeout=45.0)
             resp.raise_for_status()
             parts = resp.json()["candidates"][0]["content"]["parts"]
-            reply = "".join(p.get("text", "") for p in parts).strip()
+            # Join only real answer parts — never the model's thought parts.
+            reply = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
             if reply:
                 return {"enabled": True, "reply": reply[:6000]}
         except Exception:
             continue
-    return {"enabled": True, "reply": ""}
+    # Never return an empty reply: the UI reads "" as a total failure.
+    return {"enabled": True,
+            "reply": "I could not generate an answer for that just now. Please try asking in a slightly different way."}
