@@ -6,6 +6,8 @@ FAKE_CHAT = {"candidates": [{"content": {"parts": [{"text": "Biology is the stud
 
 
 class FakeResp:
+    status_code = 200
+    text = ''
     def raise_for_status(self): pass
     def json(self): return FAKE_CHAT
 
@@ -35,6 +37,8 @@ def test_chat_never_returns_empty_reply(monkeypatch):
 
     class FakeResp:
         def __init__(self, payload): self._p = payload
+        status_code = 200
+        text = ''
         def raise_for_status(self): pass
         def json(self): return self._p
 

@@ -6,6 +6,8 @@ FAKE_GEMINI = {"candidates": [{"content": {"parts": [{"text": '```json\n{"overvi
 
 
 class FakeResp:
+    status_code = 200
+    text = ''
     def raise_for_status(self): pass
     def json(self): return FAKE_GEMINI
 

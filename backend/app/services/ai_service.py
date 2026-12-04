@@ -38,9 +38,14 @@ Rules: suggest exactly 4 courses that are REAL, well-known and free to access. O
 
 
 def _fallback_models():
-    primary = settings.GEMINI_MODEL or "gemini-2.5-flash"
+    # Google retired gemini-2.5-flash / gemini-2.0-flash for NEW API keys
+    # (verified live 2026-12-05: HTTP 404 "no longer available to new
+    # users"). Current models for new keys: gemini-3.8-flash (full) and
+    # gemini-3.5-flash-lite (light). A stale GEMINI_MODEL in .env is tried
+    # first but the chain always falls through to the living models.
+    primary = settings.GEMINI_MODEL or "gemini-3.8-flash"
     models = [primary]
-    for m in ("gemini-2.0-flash", "gemini-2.5-flash"):
+    for m in ("gemini-3.8-flash", "gemini-3.5-flash-lite"):
         if m not in models:
             models.append(m)
     return models
@@ -90,19 +95,31 @@ def get_ai_guide(topic, level="Beginner"):
     hit = _cache.get(cache_key)
     if hit and time.time() - hit[0] < CACHE_TTL_SECONDS:
         return {"enabled": True, "guide": hit[1]}
-    body = {"contents": [{"parts": [{"text": PROMPT.format(topic=topic, level=level)}]}],
-            "generationConfig": {"temperature": 0.4, "maxOutputTokens": 1200}}
     guide = None
     for model in _fallback_models():
+        config = {"temperature": 0.4, "maxOutputTokens": 2048}
+        if "2.5" in model:
+            config["thinkingConfig"] = {"thinkingBudget": 0}
+        body = {"contents": [{"parts": [{"text": PROMPT.format(topic=topic, level=level)}]}],
+                "generationConfig": config}
         try:
             resp = httpx.post(f"{API_ROOT}/{model}:generateContent",
                               params={"key": key}, json=body, timeout=30.0)
-            resp.raise_for_status()
-            parts = resp.json()["candidates"][0]["content"]["parts"]
-            guide = _clean(_extract_json("".join(p.get("text", "") for p in parts)))
+            if resp.status_code != 200:
+                # Log Google's own words (body only — never the URL, it holds the key).
+                print(f"[LearnSphere AI] guide {model} HTTP {resp.status_code}: {resp.text[:300]}", flush=True)
+                continue
+            candidates = resp.json().get("candidates") or []
+            if not candidates:
+                print(f"[LearnSphere AI] guide {model} no candidates: {str(resp.json().get('promptFeedback'))[:200]}", flush=True)
+                continue
+            parts = candidates[0].get("content", {}).get("parts", [])
+            guide = _clean(_extract_json("".join(p.get("text", "") for p in parts if not p.get("thought"))))
             if guide:
                 break
-        except Exception:
+            print(f"[LearnSphere AI] guide {model} unparsable/empty (finishReason={candidates[0].get('finishReason')})", flush=True)
+        except Exception as exc:
+            print(f"[LearnSphere AI] guide {model} error: {type(exc).__name__}", flush=True)
             continue
     if guide is None:
         return {"enabled": True, "guide": None}
@@ -146,13 +163,22 @@ def chat_with_ai(message, history=None):
         try:
             resp = httpx.post(f"{API_ROOT}/{model}:generateContent",
                               params={"key": key}, json=body, timeout=45.0)
-            resp.raise_for_status()
-            parts = resp.json()["candidates"][0]["content"]["parts"]
+            if resp.status_code != 200:
+                # Log Google's own words (body only — never the URL, it holds the key).
+                print(f"[LearnSphere AI] chat {model} HTTP {resp.status_code}: {resp.text[:300]}", flush=True)
+                continue
+            candidates = resp.json().get("candidates") or []
+            if not candidates:
+                print(f"[LearnSphere AI] chat {model} no candidates: {str(resp.json().get('promptFeedback'))[:200]}", flush=True)
+                continue
+            parts = candidates[0].get("content", {}).get("parts", [])
             # Join only real answer parts — never the model's thought parts.
             reply = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
             if reply:
                 return {"enabled": True, "reply": reply[:6000]}
-        except Exception:
+            print(f"[LearnSphere AI] chat {model} empty reply (finishReason={candidates[0].get('finishReason')})", flush=True)
+        except Exception as exc:
+            print(f"[LearnSphere AI] chat {model} error: {type(exc).__name__}", flush=True)
             continue
     # Never return an empty reply: the UI reads "" as a total failure.
     return {"enabled": True,

@@ -16,6 +16,6 @@ class Settings:
     ADMIN_USERNAME: str = os.getenv("ADMIN_USERNAME","admin")
     YOUTUBE_API_KEY: str = os.getenv("YOUTUBE_API_KEY","")
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY","")
-    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL","gemini-2.5-flash")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL","gemini-3.8-flash")
     ADMIN_INITIAL_PASSWORD: str = os.getenv("ADMIN_INITIAL_PASSWORD","")
 settings = Settings()
