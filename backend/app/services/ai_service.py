@@ -33,7 +33,7 @@ Reply with ONLY valid JSON, no markdown, no extra text, in exactly this shape:
 {{"overview": "2-3 sentence introduction to learning this subject",
   "roadmap": ["step 1", "step 2", "step 3", "step 4", "step 5"],
   "topics": ["key topic 1", "key topic 2", "key topic 3", "key topic 4", "key topic 5", "key topic 6"],
-  "courses": [{{"title": "course title", "platform": "YouTube or Coursera or edX or Khan Academy or freeCodeCamp", "level": "Beginner or Intermediate or Advanced", "about": "one short line about the course"}}]}}
+  "courses": [{{"title": "course title", "platform": "YouTube or Coursera or edX or Khan Academy or freeCodeCamp", "subject": "the subject this course teaches", "level": "Beginner or Intermediate or Advanced", "about": "one short line about the course"}}]}}
 Rules: suggest exactly 4 courses that are REAL, well-known and free to access. Only include a course if you are confident it actually exists on that platform. Never invent URLs. Keep every text short and simple."""
 
 
@@ -75,6 +75,7 @@ def _clean(data):
             courses.append({
                 "title": str(c["title"])[:160],
                 "platform": str(c.get("platform") or "YouTube")[:40],
+                "subject": str(c.get("subject") or "")[:60],
                 "level": str(c.get("level") or "Beginner")[:20],
                 "about": str(c.get("about") or "")[:220],
             })
@@ -123,6 +124,9 @@ def get_ai_guide(topic, level="Beginner"):
             continue
     if guide is None:
         return {"enabled": True, "guide": None}
+    for course in guide["courses"]:
+        if not course.get("subject"):
+            course["subject"] = topic.strip()
     if len(_cache) > 200:
         _cache.clear()
     _cache[cache_key] = (time.time(), guide)

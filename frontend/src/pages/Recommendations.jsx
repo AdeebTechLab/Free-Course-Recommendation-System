@@ -42,16 +42,16 @@ function AiGuide({ topic, level }) {
       {guide.overview && <p className="text-slate-600 leading-relaxed mb-5">{guide.overview}</p>}
       {guide.roadmap?.length > 0 && (<div className="mb-5"><p className="font-bold mb-2">Your learning roadmap</p><ol className="space-y-1.5">{guide.roadmap.map((s, i) => (<li key={i} className="flex gap-2.5 text-sm text-slate-600"><span className="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">{i + 1}</span>{s}</li>))}</ol></div>)}
       {guide.topics?.length > 0 && (<div className="mb-5"><p className="font-bold mb-2">Key topics to master</p><div className="flex flex-wrap gap-2">{guide.topics.map(t => (<span key={t} className="px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-semibold">{t}</span>))}</div></div>)}
-      {guide.courses?.length > 0 && (<div className="grid sm:grid-cols-2 gap-3">{guide.courses.map((c, i) => (
-        <div key={i} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="font-bold text-sm leading-snug">{c.title}</p>
-          <p className="flex gap-2 mt-1.5"><span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-bold">{c.platform}</span><span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[11px] font-bold">{c.level}</span></p>
-          {c.about && <p className="text-xs text-slate-500 mt-2 leading-relaxed">{c.about}</p>}
-          <div className="flex gap-2 mt-3">
-            <a href={yt(c.title)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-red-600 hover:bg-red-500 px-3 py-1.5 rounded-lg transition"><Play size={13}/> YouTube</a>
-            <a href={cs(c.title)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 bg-indigo-100 hover:bg-indigo-200 px-3 py-1.5 rounded-lg transition"><GraduationCap size={14}/> Coursera</a>
+      {guide.courses?.length > 0 && (<div className="mt-2"><p className="font-bold mb-1 flex items-center gap-2"><Sparkles size={17} className="text-amber-500"/> AI-Suggested Courses — <span className="text-indigo-600">{topic}</span></p><p className="text-xs text-slate-400 mb-3">Not in the catalog file — found by the AI for you. Shown like courses; buttons search the official platform.</p><div className="grid sm:grid-cols-2 gap-4">{guide.courses.map((c, i) => (
+        <div key={i} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition text-left">
+          <p className="flex flex-wrap gap-1.5 mb-2"><span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-bold">{c.platform}</span><span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-bold">{c.subject || topic}</span><span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">{c.level}</span><span className="px-2 py-0.5 rounded-full bg-amber-400 text-white text-[11px] font-bold inline-flex items-center gap-1"><Sparkles size={11}/> AI Suggested</span></p>
+          <p className="font-bold leading-snug">{c.title}</p>
+          {c.about && <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">{c.about}</p>}
+          <div className="flex gap-2 mt-3.5">
+            <a href={yt(c.title)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-red-600 hover:bg-red-500 px-3 py-1.5 rounded-lg transition"><Play size={13}/> Watch on YouTube</a>
+            <a href={cs(c.title)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 bg-indigo-100 hover:bg-indigo-200 px-3 py-1.5 rounded-lg transition"><GraduationCap size={14}/> Find on Coursera</a>
           </div>
-        </div>))}</div>)}
+        </div>))}</div></div>)}
     </div>
   )
 }

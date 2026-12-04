@@ -35,3 +35,24 @@ def test_endpoint_shape(client, monkeypatch):
     assert r.status_code == 200
     body = r.json()
     assert body["topic"] == "Biology" and body["enabled"] is False and body["guide"] is None
+
+
+FAKE_GEMINI_SUBJECTS = {"candidates": [{"content": {"parts": [{"text": '{"overview": "o", "roadmap": [], "topics": [], "courses": [{"title": "A", "platform": "YouTube", "subject": "Genetics", "level": "Beginner", "about": "x"}, {"title": "B", "platform": "Coursera", "level": "Beginner", "about": "y"}]}'}]}}]}
+
+
+class FakeRespSubjects:
+    status_code = 200
+    text = ''
+    def raise_for_status(self): pass
+    def json(self): return FAKE_GEMINI_SUBJECTS
+
+
+def test_ai_courses_carry_subject(monkeypatch):
+    """LLM-suggested courses must show a subject: the model's own when it
+    gives one, otherwise the searched topic fills the gap."""
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(ai_service.httpx, "post", lambda url, params=None, json=None, timeout=None: FakeRespSubjects())
+    ai_service._cache.clear()
+    g = ai_service.get_ai_guide("Biology")["guide"]
+    assert g["courses"][0]["subject"] == "Genetics"
+    assert g["courses"][1]["subject"] == "Biology"
