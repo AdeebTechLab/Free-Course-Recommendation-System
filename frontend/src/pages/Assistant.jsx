@@ -13,7 +13,7 @@ const SUGGESTIONS = [
 
 // Tiny safe formatter: **bold**, line breaks, and "- " bullet lines.
 // Builds React nodes only — never injects raw HTML.
-function renderRich(text) {
+export function renderRich(text) {
   const bold = (s, k0) => s.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
     part.startsWith('**') && part.endsWith('**')
       ? <strong key={`${k0}-${i}`}>{part.slice(2, -2)}</strong>

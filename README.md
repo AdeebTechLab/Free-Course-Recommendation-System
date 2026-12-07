@@ -91,7 +91,7 @@ FRONTEND_URL=http://localhost:5173
 ADMIN_USERNAME=admin
 ADMIN_INITIAL_PASSWORD=<strong password>
 ```
-On first start the backend creates indexes, creates the admin **only if none exists** (it never resets an existing admin), seeds the 48-course dataset if the collection is empty, and builds the ML model.
+On first start the backend creates indexes, creates the admin **only if none exists** (it never resets an existing admin), seeds the 2,050-course dataset if the collection is empty, and builds the ML model.
 
 ## 16. Local Development
 Run the backend (port 8000) and frontend (port 5173) in two terminals as above. Open the frontend, click **Start Learning**, fill the form, and get ranked recommendations.
@@ -129,7 +129,7 @@ Tests use an in-memory MongoMock database — no real MongoDB needed. Coverage: 
 User accounts with saved learning paths, hybrid collaborative filtering, course ratings/reviews, learning-path sequencing, and model caching to persistent storage.
 
 ---
-*Academic project. Dataset: 48 genuinely free courses with real URLs from freeCodeCamp, Kaggle Learn, Coursera, edX (CS50), Microsoft Learn, Google, MIT OCW, Khan Academy, Cisco NetAcad, Apple and AWS Training. Where a platform also sells certificates, the course content itself is free to access.*
+*Academic project. Dataset: 2,050 genuinely free courses with real URLs across 532 subjects — the project's curated catalog (freeCodeCamp, Kaggle Learn, Microsoft Learn, Google, MIT OCW, Khan Academy, Cisco NetAcad and more) merged with public edX, Coursera and free-Udemy course datasets; paid courses were excluded and duplicates removed by URL. Where a platform also sells certificates, the course content itself is free to access or audit.*
 
 ## 23. All-Subject AI Layers (Auto-Detect, Gemini, YouTube)
 

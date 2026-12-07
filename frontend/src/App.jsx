@@ -12,6 +12,7 @@ import AddCourse from './pages/AddCourse'
 import Analytics from './pages/Analytics'
 import NotFound from './pages/NotFound'
 import ErrorBoundary from './components/ErrorBoundary'
+import AssistantWidget from './components/AssistantWidget'
 
 export default function App() {
   const location = useLocation()
@@ -34,6 +35,7 @@ export default function App() {
         </ErrorBoundary>
       </main>
       <Footer />
+      <AssistantWidget />
     </div>
   )
 }

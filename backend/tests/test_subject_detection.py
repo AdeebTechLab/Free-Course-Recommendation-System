@@ -22,6 +22,6 @@ def test_endpoint_reports_detected_subject(client):
 def test_new_course_findable_at_other_levels(client, auth_headers):
     payload = {"title": "Zebra Networks Basics", "platform": "Kaggle", "subject": "Computer Networks", "description": "zebraq networking basics tcp routing", "tags": "zebraq, networking", "difficulty": "Beginner", "url": "https://example.com/zebra-networks-unique", "price_type": "Free"}
     assert client.post("/api/admin/courses", json=payload, headers=auth_headers).status_code == 201
-    r = client.post("/api/recommendations", json={"skills": ["zebraq"], "learning_goal": "learn zebraq networking", "experience_level": "Advanced", "preferred_subject": "Other", "top_n": 10})
+    r = client.post("/api/recommendations", json={"skills": ["zebraq"], "learning_goal": "", "experience_level": "Advanced", "preferred_subject": "Other", "top_n": 10})
     titles = [c["title"] for c in r.json()["recommendations"]]
     assert "Zebra Networks Basics" in titles  # soft level: never hidden

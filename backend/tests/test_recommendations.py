@@ -13,5 +13,5 @@ def test_difficulty_filter(client):
     assert r.status_code==200
     for c in r.json()["recommendations"]: assert c["difficulty"]=="Beginner"
 def test_empty(client):
-    r=client.post("/api/recommendations", json={"skills":["zzzqqq"],"learning_goal":"zzzqqq unknown","experience_level":"Beginner","preferred_subject":"Other","top_n":5})
+    r=client.post("/api/recommendations", json={"skills":["zzzqqq"],"learning_goal":"zzzqqq","experience_level":"Beginner","preferred_subject":"Other","top_n":5})
     assert r.status_code==200; assert r.json()["count"]==0

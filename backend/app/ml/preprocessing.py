@@ -130,8 +130,11 @@ def build_user_profile(skills, learning_goal, experience_level, preferred_subjec
             parts.append(clean_text(skills))
     if learning_goal:
         parts.append(clean_text(learning_goal))
-    if experience_level:
-        parts.append(clean_text(experience_level))
-    if preferred_subject:
-        parts.append(clean_text(preferred_subject))
+    # NOTE: experience_level and preferred_subject are deliberately NOT
+    # added to the profile text. They are matching CONTROLS, not content:
+    # the level is applied by the recommender's soft/hard level logic and
+    # the subject by detection + the subject filter. Putting the words
+    # "Advanced"/"Beginner"/"Other" into the TF-IDF query made them match
+    # course text literally (every course titled "Advanced ..."), which
+    # flooded results with junk once the catalog grew to 2,050 courses.
     return " ".join(part for part in parts if part).strip()
